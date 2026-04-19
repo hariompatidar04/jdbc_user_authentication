@@ -5,13 +5,16 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-
 import com.exp.authentication.model.User;
 
-public class UserDAO {
+public class UserDAO 
+{
+	private static String user="root";
+	private static String password="hariom";
+	private static String dataSourceUrl="jdbc:mysql://localhost:3306/authentication";
 	public static Connection getConnection() throws SQLException {
 		// establish connection
-		return DriverManager.getConnection("jdbc:mysql://localhost:3306/authentication", "root", "hariom");
+		return DriverManager.getConnection(dataSourceUrl,user,password);
 	}
 
 	public static boolean save(Connection con, User user) throws SQLException {
@@ -46,46 +49,46 @@ public class UserDAO {
 		return null;
 	}
 
-	public static void updateUsername(Connection con, String oldUsername, String newUsername) throws SQLException {
-		User user = getUser(con, oldUsername);
+	public static boolean updateUsername(Connection con, String oldUsername, String newUsername) throws SQLException {
 		if (user != null) {
-			int id = user.getId();
-			System.out.println("ID: " + id);
-			String sql = "UPDATE users SET username=? WHERE id=?";
+			String sql = "UPDATE users SET username=? WHERE username=?";
 			try (PreparedStatement statement = con.prepareStatement(sql)) {
 				statement.setString(1, newUsername);
-				statement.setInt(2, id);
+				statement.setString(2, oldUsername);
 				int rs = statement.executeUpdate();
-				if (rs > 0) {
-					System.out.println("username Updated Successfully");
-				} else {
-					System.out.println("Username updation failed");
-				}
+				return rs>0;
 			}
-		} else {
-			System.out.println("Invalid Username");
+		} 
+		else 
+		{
+			return false;
 		}
-
 	}
 
-	public static void updatePassword(Connection con, String username, String password) throws SQLException {
-		User user = getUser(con, username);
+	public static boolean updatePassword(Connection con, String username, String password) throws SQLException {
 		if (user != null) {
-			int id = user.getId();
-			String sql = "Update users set password=? where id=?";
+			String sql = "Update users set password=? where username=?";
 			try (PreparedStatement statement = con.prepareStatement(sql)) {
 				statement.setString(1, password);
-				statement.setInt(2, id);
-
+				statement.setString(2, username);
 				int rs = statement.executeUpdate();
-				if (rs > 0) {
-					System.out.println("Password update successfully");
-				} else {
-					System.out.println("Failed to update Password");
-				}
+				return rs>0;
 			}
-		} else {
-			System.out.println("user Not Found");
+		} 
+		else {
+			return false;
+		}
+	}
+
+	public static boolean isDuplicateUser(Connection con, String username) throws SQLException 
+	{
+		String sql="SELECT 1 FROM users WHERE username =?";
+		try(PreparedStatement statement=con.prepareStatement(sql))
+		{
+			statement.setString(1,username);
+			try (ResultSet rs = statement.executeQuery()) {
+	            return rs.next();
+	        }
 		}
 	}
 }

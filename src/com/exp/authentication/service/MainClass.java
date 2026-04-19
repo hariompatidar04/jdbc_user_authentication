@@ -3,99 +3,103 @@ package com.exp.authentication.service;
 import java.sql.SQLException;
 import java.util.Scanner;
 
+import com.authentication.exception.InvalidInputException;
+import com.authentication.exception.UserNotFoundException;
+
 public class MainClass {
 	public static void main(String[] args) {
-		Scanner sc = new Scanner(System.in);
 
-		System.out.println("""
-				  Select Any One
-				  1. register with username and password
-				  2. register with name, username and password
-				  3. Login
-				  4. Change Username
-				  5. Forgot password
-				""");
+		try (Scanner sc = new Scanner(System.in)) {
+			System.out.println("""
+						================ USER AUTHENTICATION SYSTEM ================
 
-		int n = sc.nextInt();
-		sc.nextLine();
+					Select an option:
 
-		switch (n) {
-		case 1: {
-			System.out.println("Enter username");
-			String username = sc.next();
+					1. Register (Username + Password)
+					2. Register (Name + Username + Password)
+					3. Login
+					4. Change Username
+					5. Reset Password
 
-			System.out.println("Enter password");
-			String password = sc.next();
+					============================================================
+					""");
 
-			try {
+			int n = sc.nextInt();
+			sc.nextLine();
+
+			switch (n) {
+			case 1: {
+				System.out.println("Enter username");
+				String username = sc.next();
+
+				System.out.println("Enter password");
+				String password = sc.next();
+
 				boolean res = Account.register(null, username, password);
 
 				if (res) {
-					System.out.println("User registered Successfully");
+					System.out.println("User registered successfully.");
 				} else {
-					System.out.println("Registration Failed");
+					System.out.println("Registration failed. Please try again.");
 				}
-			} catch (SQLException e) {
-				e.printStackTrace();
+				break;
 			}
-			break;
-		}
 
-		case 2: {
-			System.out.println("Enter name");
-			String name = sc.nextLine();
+			case 2: {
+				System.out.println("Enter name");
+				String name = sc.nextLine();
 
-			System.out.println("Enter username");
-			String username = sc.next();
+				System.out.println("Enter username");
+				String username = sc.next();
 
-			System.out.println("Enter password");
-			String password = sc.next();
+				System.out.println("Enter password");
+				String password = sc.next();
 
-			try {
 				boolean res = Account.register(name, username, password);
 
 				if (res) {
 					System.out.println("User registered Successfully");
 				} else {
-					System.out.println("Registration Failed");
+					System.out.println("Registration failed. Please try again.");
 				}
-			} catch (SQLException e) {
-				e.printStackTrace();
+				break;
 			}
-			break;
-		}
 
-		case 3: {
-			System.out.println("Enter Username");
-			String username = sc.next();
-			System.out.println("Enter password");
-			String password = sc.next();
-			try {
-				Account.login(username, password);
-			} catch (SQLException e) {
-				e.printStackTrace();
+			case 3: {
+				System.out.println("Enter Username");
+				String username = sc.next();
+				System.out.println("Enter password");
+				String password = sc.next();
+
+				boolean res = Account.login(username, password);
+				if (res) {
+					System.out.println("Login Successful");
+				} 
+				else {
+					System.out.println("Invalid username or password.");
+				}
+				break;
 			}
-			break;
-		}
-		// change userName
-		case 4: {
-			System.out.println("Enter current Username");
-			String currentUsername = sc.next();
-			System.out.println("Enter New Username");
-			String newUserName = sc.next();
+			// change userName
+			case 4: {
+				System.out.println("Enter current Username");
+				String currentUsername = sc.next();
+				System.out.println("Enter New Username");
+				String newUserName = sc.next();
 
-			try {
-				Account.changeUsername(currentUsername, newUserName);
-			} catch (SQLException e) {
-				e.printStackTrace();
+				boolean res = Account.changeUsername(currentUsername, newUserName);
+				if (res) {
+					System.out.println("Username Updated Successfully");
+				} else {
+					System.out.println("Unable to update username. Please try again.");
+				}
+
+				break;
 			}
-			break;
-		}
-		case 5: {
-			System.out.println("Enter Username");
-			String username = sc.next();
+			case 5: {
+				System.out.println("Enter Username");
+				String username = sc.next();
 
-			try {
 				boolean isValid = Account.validateUser(username);
 				if (isValid) {
 					System.out.println("Enter new Password");
@@ -104,23 +108,32 @@ public class MainClass {
 					System.out.println("Re-Enter new Password");
 					String re_password = sc.next();
 					if (password.equals(re_password)) {
-						Account.changePassword(username, password);
+						boolean res = Account.changePassword(username, password);
+						if (res) {
+							System.out.println("Password reset successfully.");
+						} else {
+							System.out.println("Password reset failed. Please try again.");
+						}
 					} else {
-						System.out.println("Password is Not Matched");
+						System.out.println("Passwords do not match.");
 					}
 				} else {
 					System.out.println("User Not Found");
 				}
-			} catch (SQLException e) {
-				e.printStackTrace();
+				
+				break;
+
 			}
-			break;
 
-		}
+			default: {
+				System.out.println("Invalid option selected. Please try again.");
+			}
+			}
 
-		default: {
-			throw new IllegalArgumentException("Unexpected value: " + n);
-		}
+		} catch (InvalidInputException | UserNotFoundException e) {
+			System.out.println("Error: " + e.getMessage());
+		} catch (SQLException e) {
+			System.out.println("SQLException Occurred");
 		}
 	}
 }
